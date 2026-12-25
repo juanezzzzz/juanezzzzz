@@ -1,0 +1,42 @@
+name: Actualizar perfil
+
+# Redibuja las tarjetas con los datos del día y las deja en la rama `output`.
+# En `main` no se hace ningún commit automático.
+on:
+  schedule:
+    - cron: "17 9 * * *" # 4:17 a. m. en Colombia
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: perfil
+  cancel-in-progress: true
+
+jobs:
+  dibujar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/generar.py --actualizar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Dejar el resultado en la rama output
+        run: |
+          mkdir -p /tmp/salida
+          cp -r tarjetas datos/actividad.json /tmp/salida/
+          remoto=$(git remote get-url origin)
+          credencial=$(git config --get http.https://github.com/.extraheader || true)
+          cd /tmp/salida
+          git init -q -b output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "tarjetas del día"
+          git -c http.https://github.com/.extraheader="$credencial" push -qf "$remoto" output

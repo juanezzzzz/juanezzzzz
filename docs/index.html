@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juan en cuadritos</title>
+<meta name="claude:search" content="Página interactiva de Juan Esteban Valencia: su retrato y su nombre hechos con miles de cuadritos azules que huyen del cursor, en relieve 3D. Se transforman en su actividad de GitHub, en sus proyectos y en lo que escriba el visitante.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1117);--ink:light-dark(#1f2328,#e6edf3);--dim:light-dark(#59636e,#9198a1);--line:light-dark(#d1d9e0,#30363d);--blue:light-dark(#2b45c9,#7b93ff);--on:#4766F5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+[hidden]{display:none!important}
+.capa{position:fixed;pointer-events:none}
+.capa a,.capa button,.capa input{pointer-events:auto}
+h1{margin:0 0 4px;font-size:20px;line-height:1.25}
+p{margin:0;max-width:52ch}
+.dim{color:var(--dim);font-size:14px}
+a{color:var(--blue)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:14px 12px 18px;flex-wrap:wrap}
+button,input{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 16px}
+button{cursor:pointer}
+button:hover{border-color:var(--on)}
+button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff}
+:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+#proyectos{left:0;right:0;bottom:92px;padding:0 16px;display:grid;gap:14px;justify-items:center;text-align:center}
+#lista{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#escribe{left:0;right:0;bottom:100px;display:flex;justify-content:center;padding:0 16px}
+#escribe input{font-size:18px;width:min(360px,100%);text-align:center}
+#resumen{left:0;right:0;bottom:96px;text-align:center;padding:0 16px}
+#resumen p{margin:auto}
+#globo{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:14px;white-space:nowrap}
+@media(max-width:600px){nav{gap:4px;padding:10px 6px 14px;flex-wrap:nowrap}nav button{padding:0 7px;font-size:13px}#lista{gap:6px}#lista button{padding:0 10px;font-size:13px}h1{font-size:18px}p{font-size:14px}#proyectos{bottom:74px}#escribe,#resumen{bottom:84px}}
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Retrato de Juan Esteban Valencia y la palabra JUAN dibujados con cuadritos que se apartan del cursor"></canvas>
+
+<section class="capa" id="yo">
+  <h1 id="nombre"></h1>
+  <p id="lineas"></p>
+  <p class="dim" id="lugar"></p>
+  <p class="dim" id="pista">Pasa el cursor. Haz clic para una explosión.</p>
+</section>
+<section class="capa" id="resumen" hidden><p id="cifras"></p></section>
+<section class="capa" id="proyectos" hidden>
+  <p><span id="detalle"></span> <a id="abrir" target="_blank" rel="noopener">Abrir</a></p>
+  <div id="lista"></div>
+</section>
+<section class="capa" id="escribe" hidden><input id="palabra" maxlength="12" value="HOLA" aria-label="Escribe algo y los cuadritos lo forman" autocomplete="off" spellcheck="false"></section>
+<div class="capa" id="globo" hidden></div>
+<nav aria-label="Vistas">
+  <button data-modo="yo" aria-pressed="true">Yo</button>
+  <button data-modo="resumen" aria-pressed="false">Actividad</button>
+  <button data-modo="proyectos" aria-pressed="false">Proyectos</button>
+  <button data-modo="escribe" aria-pressed="false">Escribe</button>
+  <button id="glitch">Glitch</button>
+</nav>
+
+<script src="datos.js"></script>
+<script>
+{
+const D = window.DATOS, $ = id => document.getElementById(id), cv = $('lienzo'), c = cv.getContext('2d');
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+const PALETA = {
+  oscuro: ['#161b22','#1a2347','#22327a','#2b45c9','#4766F5','#7089ff','#a3b4ff','#dfe5ff'],
+  claro: ['#ebedf0','#172564','#22389f','#2b45c9','#4766F5','#7b93ff','#a9b9ff','#d3dbff']
+};
+const LETRAS = {J:['00111','00010','00010','00010','00010','10010','01100'],U:['10001','10001','10001','10001','10001','10001','01110'],A:['01110','10001','10001','11111','10001','10001','10001'],N:['10001','11001','11001','10101','10011','10011','10001']};
+const MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+const DIAS = D.dias.map(([f, n]) => ({f, n, d: new Date(f + 'T12:00:00')}));
+
+let W, H, dpr, modo = 'yo', proyecto = 0, zonas = [], oscuro = true;
+let raton = {x: -999, y: -999, vx: 0, vy: 0, dentro: false, t: -9e9}, giro = {x: 0, y: 0}, ondas = [], falla = 0, proxima = 5000;
+const movil = () => W < 700;
+
+// ---- formas: cada una devuelve puntos {x, y, z, s, k}, con k = color
+function formaYo() {
+  const p = [], F = D.retrato, m = movil(), filas = F.length, cols = F[0].length;
+  const alto = m ? Math.min(H * .46, W * 1.02) : Math.min(H - 150, W * .47), q = alto / filas;
+  const ox = m ? (W - cols * q) / 2 : W * .5 - cols * q - W * .035, oy = m ? 18 : (H - 84 - alto) / 2 + 8;
+  for (let f = 0; f < filas; f++) for (let i = 0; i < cols; i++) {
+    const k = +F[f][i]; if (!k) continue;
+    // relieve suave: casi plano, para que al girar siga pareciendo una cara y no un globo
+    const u = (i - cols * .5) / (cols * .36), v = (f - filas * .4) / (filas * .42), r = 1 - u * u - v * v;
+    const nariz = Math.exp(-((i - cols * .515) ** 2) / 14 - ((f - filas * .45) ** 2) / 90) * 9;
+    p.push({x: ox + i * q, y: oy + f * q, z: Math.min(Math.max(r, 0), .4) * 38 + nariz + k * .9, s: q * .84, k});
+  }
+  const ancho = m ? W - 56 : Math.min(W * .4, 620), pl = ancho / 23, nx = m ? 28 : W * .5 + W * .015, ny = m ? oy + alto + 18 : H * .5 - 84 - pl * 4;
+  [...'JUAN'].forEach((l, n) => LETRAS[l].forEach((fila, f) => [...fila].forEach((b, i) => {
+    if (b === '1') for (let a = 0; a < 9; a++) p.push({x: nx + (n * 6 + i + (a % 3) / 3) * pl, y: ny + (f + (a / 3 | 0) / 3) * pl, z: 40, s: pl / 3 * .86, k: (n * 7 + i * 3 + f) % 4 ? 4 : 3});
+  })));
+  Object.assign($('yo').style, {left: nx + 'px', top: ny + pl * 7 + (m ? 10 : 26) + 'px', right: '16px'});
+  return p;
+}
+function formaActividad(cupo) {
+  const m = movil(), sem = [], dom = d => { const x = new Date(d); x.setDate(x.getDate() - x.getDay()); return x.toDateString(); };
+  for (const x of DIAS) { const k = dom(x.d); (sem.at(-1)?.k === k ? sem.at(-1) : (sem.push({k, l: []}), sem.at(-1))).l.push(x); }
+  const v = sem.slice(m ? -20 : -53), q = Math.min((W - (m ? 40 : 170)) / v.length, (H - 260) / 7), ox = (W - q * v.length) / 2, oy = (H - 120 - q * 7) / 2;
+  const con = DIAS.filter(x => x.n).map(x => x.n).sort((a, b) => a - b), corte = [.25, .5, .75].map(t => con[con.length * t | 0]);
+  const sub = Math.max(2, Math.min(5, Math.sqrt(cupo / (v.length * 7)) | 0)), p = [], tono = oscuro ? [0, 2, 3, 4, 6] : [0, 6, 5, 4, 2];
+  zonas = [];
+  v.forEach((s, i) => s.l.forEach(x => {
+    const X = ox + i * q, Y = oy + x.d.getDay() * q, k = x.n ? 1 + corte.filter(t => x.n > t).length : 0;
+    zonas.push({x: X, y: Y, q, dia: x});
+    for (let a = 0; a < sub * sub; a++) p.push({x: X + (a % sub) * q * .88 / sub, y: Y + (a / sub | 0) * q * .88 / sub, z: Math.min(x.n, 40) * 2.4, s: q * .88 / sub * (k ? .9 : .97), k: tono[k]});
+  }));
+  return p;
+}
+const hoja = document.createElement('canvas'), hc = hoja.getContext('2d', {willReadFrequently: true});
+function formaTexto(texto, cupo, alto) {
+  const lineas = movil() && texto.length > 7 ? texto.split(' ') : [texto], pix = [];
+  hoja.width = 600; hoja.height = 16 * lineas.length + 8;
+  hc.fillStyle = '#000'; hc.fillRect(0, 0, 600, hoja.height); hc.fillStyle = '#fff'; hc.font = '700 16px Silkscreen, monospace'; hc.textBaseline = 'top';
+  lineas.forEach((l, i) => hc.fillText(l.toUpperCase(), Math.round((600 - hc.measureText(l.toUpperCase()).width) / 4) * 2, 2 + i * 16));
+  const b = hc.getImageData(0, 0, 600, hoja.height).data; let x0 = 999, x1 = 0, y0 = 999, y1 = 0;
+  for (let y = 0; y < hoja.height; y += 2) for (let x = 0; x < 600; x += 2) if (b[(y * 600 + x) * 4] + b[((y + 1) * 600 + x + 1) * 4] > 230) {
+    pix.push([x / 2, y / 2]); x0 = Math.min(x0, x / 2); x1 = Math.max(x1, x / 2); y0 = Math.min(y0, y / 2); y1 = Math.max(y1, y / 2);
+  }
+  if (!pix.length) return [];
+  const an = x1 - x0 + 1, al = y1 - y0 + 1, q = Math.min((W - (movil() ? 32 : 140)) / an, alto / al, 46), ox = (W - an * q) / 2, oy = (H - (H - alto) * .62 - al * q) / 2 + 20;
+  const sub = Math.max(1, Math.min(7, Math.sqrt(cupo / pix.length) | 0)), p = [];
+  for (const [x, y] of pix) for (let a = 0; a < sub * sub; a++) p.push({x: ox + (x - x0 + (a % sub) / sub) * q, y: oy + (y - y0 + (a / sub | 0) / sub) * q, z: 30 + Math.sin((x - x0) / an * Math.PI) * 60, s: q / sub * .86, k: (x * 3 + y) % 5 ? 4 : 5});
+  return p;
+}
+
+// ---- partículas
+let P = [];
+function repartir(salto) {
+  const cupo = Math.max(P.length, 4600);
+  const pts = modo === 'yo' ? formaYo() : modo === 'resumen' ? formaActividad(cupo) : modo === 'proyectos' ? formaTexto(D.proyectos[proyecto].nombre.replace(' Casanare', ''), cupo, H * .42) : formaTexto($('palabra').value.trim() || '¿?', cupo, H * .55);
+  while (P.length < Math.max(cupo, pts.length)) P.push({x: Math.random() * W, y: Math.random() * H, z: -300 * Math.random(), vx: 0, vy: 0, vz: 0, s: 2, ts: 2, r: Math.random(), k: 2});
+  // se barajan los destinos para que al cambiar de vista los cuadritos se crucen
+  const orden = P.map((_, i) => i); if (!salto) for (let i = orden.length - 1; i; i--) { const j = Math.random() * (i + 1) | 0; [orden[i], orden[j]] = [orden[j], orden[i]]; }
+  orden.forEach((n, i) => { const a = P[n], b = pts[i];
+    if (b) { a.tx = b.x; a.ty = b.y; a.tz = b.z; a.ts = b.s; a.k = b.k; a.polvo = false; }
+    else { a.tx = a.r * W * 1.3 - W * .15; a.ty = ((a.r * 9973) % 1) * H; a.tz = -120 - ((a.r * 77) % 1) * 500; a.ts = 1.6; a.k = oscuro ? 2 : 6; a.polvo = true; }
+    if (salto && quieto.matches) { a.x = a.tx; a.y = a.ty; a.z = a.tz; a.s = a.ts; }
+  });
+  P.sort((a, b) => a.k - b.k);
+}
+function medir() {
+  dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+  const t = document.documentElement.dataset.theme; oscuro = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; repartir(true);
+}
+
+// ---- bucle
+let antes = 0;
+function cuadro(t) {
+  const dt = Math.min((t - antes) / 16.7, 2.5) || 1; antes = t;
+  const calma = quieto.matches, ocioso = !calma && t - raton.t > 3500;
+  let mx = raton.x, my = raton.y;
+  if (ocioso) { const u = t / 1000; mx = W * (.5 + .42 * Math.sin(u * .55)); my = (H - 90) * (.45 + .3 * Math.sin(u * 1.13)); }
+  const activo = raton.dentro || ocioso, gx = calma || !activo ? 0 : (mx / W - .5) * (modo === 'yo' ? .3 : modo === 'resumen' ? .2 : .5), gy = calma || !activo ? 0 : (my / H - .5) * (modo === 'yo' ? -.18 : -.36);
+  giro.x += (gx - giro.x) * .06 * dt; giro.y += (gy - giro.y) * .06 * dt;
+  const sx = Math.sin(giro.x), cx = Math.cos(giro.x), sy = Math.sin(giro.y), cy = Math.cos(giro.y), foco = 1100;
+  // cada figura gira sobre su propio centro
+  const partido = modo === 'yo' && !movil(), ejeY = (H - 84) / 2, R = modo === 'resumen' ? 46 : Math.min(130, Math.max(78, W * .085)), fuerza = modo === 'resumen' ? 1.6 : 9, rapidez = Math.min(Math.hypot(raton.vx, raton.vy), 60);
+  if (!calma && t > proxima) { falla = 1; proxima = t + 6500 + Math.random() * 6000; }
+  falla = Math.max(0, falla - .022 * dt);
+  const tramo = Math.floor(t / 70), corte = y => { if (falla < .05) return 0; const b = Math.floor(y / (14 + (tramo % 3) * 16)), h = Math.sin(b * 127.1 + tramo * 311.7) * 43758.5; const u = h - Math.floor(h); return u > .55 ? (u - .775) * 420 * falla : 0; };
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const pal = PALETA[oscuro ? 'oscuro' : 'claro'], roto = []; let color = -1;
+  ondas = ondas.filter(o => t - o.t < 900);
+  for (const a of P) {
+    const ex = partido ? (a.tx < W * .5 ? W * .29 : W * .73) : W / 2, X = a.x - ex, Y = a.y - ejeY;
+    const x1 = X * cx + a.z * sx, z1 = -X * sx + a.z * cx, y1 = Y * cy - z1 * sy, z2 = Y * sy + z1 * cy, e = foco / (foco - z2);
+    let px = ex + x1 * e, py = ejeY + y1 * e;
+    // física, medida sobre lo que se ve en pantalla
+    let fx = (a.tx - a.x) * .045, fy = (a.ty - a.y) * .045, fz = (a.tz - a.z) * .045;
+    if (activo && !a.polvo) { const dx = px - mx, dy = py - my, d2 = dx * dx + dy * dy;
+      if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) ** 2 * (calma ? Math.min(3, fuerza) : fuerza); fx += dx / d * f + raton.vx * .012 * f * a.r; fy += dy / d * f + raton.vy * .012 * f * a.r; fz += f * (5 * a.r + rapidez * .05); } }
+    for (const o of ondas) { const dx = px - o.x, dy = py - o.y, d = Math.hypot(dx, dy) || 1, r = (t - o.t) * 1.1, g = Math.exp(-((d - r) ** 2) / 3200) * (1 - (t - o.t) / 900) * 7; fx += dx / d * g; fy += dy / d * g; fz += g * 6 * (a.r - .2); }
+    const roce = Math.pow(.83, dt); a.vx = (a.vx + fx * dt) * roce; a.vy = (a.vy + fy * dt) * roce; a.vz = (a.vz + fz * dt) * roce;
+    a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt; a.s += (a.ts - a.s) * .08 * dt;
+    const s = a.s * e, salto = a.polvo ? 0 : corte(py); px += salto;
+    if (salto && Math.abs(salto) > 14) roto.push(px, py, s);
+    if (a.k !== color) { color = a.k; c.fillStyle = pal[color]; }
+    c.fillRect(px, py, s, s);
+  }
+  if (roto.length) { c.globalAlpha = .75; for (const [col, dx] of [['#ff3df0', -7], ['#19e3ff', 7]]) { c.fillStyle = col; for (let i = 0; i < roto.length; i += 3 * 3) c.fillRect(roto[i] + dx * (1 + falla), roto[i + 1], roto[i + 2] * 1.6, roto[i + 2] * .8); } c.globalAlpha = 1; }
+  if (ocioso) { c.strokeStyle = pal[5]; c.lineWidth = 2; c.strokeRect(mx - 6, my - 6, 12, 12); }
+  raton.vx *= .85; raton.vy *= .85;
+  requestAnimationFrame(cuadro);
+}
+
+// ---- entrada
+// dónde se ve en pantalla el centro de un día, con el giro actual
+function enPantalla(z) {
+  const X = z.x + z.q * .44 - W / 2, Y = z.y + z.q * .44 - (H - 84) / 2, Z = Math.min(z.dia.n, 40) * 2.4;
+  const x1 = X * Math.cos(giro.x) + Z * Math.sin(giro.x), z1 = Z * Math.cos(giro.x) - X * Math.sin(giro.x);
+  const y1 = Y * Math.cos(giro.y) - z1 * Math.sin(giro.y), e = 1100 / (1100 - (Y * Math.sin(giro.y) + z1 * Math.cos(giro.y)));
+  return [W / 2 + x1 * e, (H - 84) / 2 + y1 * e];
+}
+function mover(e) {
+  const v = raton.dentro; raton.vx = v ? e.clientX - raton.x : 0; raton.vy = v ? e.clientY - raton.y : 0; raton.x = e.clientX; raton.y = e.clientY; raton.dentro = true; raton.t = performance.now();
+  const g = $('globo'); let z = null, menor = Infinity, sitio;
+  if (modo === 'resumen') for (const q of zonas) { const p = enPantalla(q), d = Math.hypot(p[0] - e.clientX, p[1] - e.clientY); if (d < menor && d < q.q * .8) { menor = d; z = q; sitio = p; } }
+  g.hidden = !z;
+  if (z) { const {d, n} = z.dia; g.textContent = `${d.getDate()} de ${MESES[d.getMonth()]}: ${n} ${n === 1 ? 'contribución' : 'contribuciones'}`; g.style.left = Math.max(8, Math.min(W - g.offsetWidth - 8, sitio[0] - g.offsetWidth / 2)) + 'px'; g.style.top = Math.max(8, sitio[1] - z.q / 2 - 52) + 'px'; }
+}
+addEventListener('pointermove', mover);
+cv.addEventListener('pointerdown', e => { mover(e); ondas.push({x: e.clientX, y: e.clientY, t: performance.now()}); });
+document.addEventListener('pointerleave', () => { raton.dentro = false; $('globo').hidden = true; });
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { raton.dentro = false; $('globo').hidden = true; } });
+$('glitch').onclick = () => { falla = 1.3; };
+
+function ver(m) {
+  modo = m; $('globo').hidden = true;
+  for (const id of ['yo', 'resumen', 'proyectos', 'escribe']) $(id).hidden = id !== m;
+  document.querySelectorAll('nav [data-modo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m));
+  repartir(); if (!quieto.matches) falla = .7;
+  if (m === 'escribe' && !movil()) $('palabra').select();
+}
+document.querySelectorAll('nav [data-modo]').forEach(b => b.onclick = () => ver(b.dataset.modo));
+function elegir(i) {
+  if (i === proyecto && $('detalle').textContent) return; proyecto = i; const q = D.proyectos[i];
+  $('detalle').textContent = q.texto.join(' ') + (q.sello ? ` (${q.sello})` : ''); $('abrir').hidden = !q.url; if (q.url) $('abrir').href = q.url;
+  [...$('lista').children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); if (modo === 'proyectos') repartir();
+}
+D.proyectos.forEach((q, i) => { const b = document.createElement('button'); b.textContent = q.nombre; b.onclick = () => elegir(i); $('lista').append(b); });
+elegir(0);
+$('palabra').oninput = () => repartir();
+$('nombre').textContent = D.nombre; $('lineas').textContent = D.lineas.join(' '); $('lugar').textContent = D.lugar;
+if (matchMedia('(pointer: coarse)').matches) $('pista').textContent = 'Pasa el dedo. Toca para una explosión.';
+function cifras() { let r = 0, m = 0; for (const x of DIAS) { r = x.n ? r + 1 : 0; m = Math.max(m, r); }
+  $('cifras').textContent = `${D.total.toLocaleString('es-CO')} contribuciones en el último año. Mejor racha: ${m} días. ${matchMedia('(pointer: coarse)').matches ? 'Toca' : 'Pasa por'} un día para verlo.`; }
+cifras();
+
+addEventListener('resize', medir);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', medir);
+new MutationObserver(medir).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+medir(); requestAnimationFrame(cuadro);
+// la actividad del día, si ya está; si no, sirve la que viene en datos.js
+fetch('https://raw.githubusercontent.com/juanezzzzz/juanezzzzz/output/actividad.json').then(r => r.ok ? r.json() : null).then(x => {
+  if (!x?.dias?.length) return;
+  DIAS.splice(0, DIAS.length, ...x.dias.map(([f, n]) => ({f, n, d: new Date(f + 'T12:00:00')}))); D.total = x.total; cifras(); if (modo === 'resumen') repartir();
+}).catch(() => {});
+document.fonts?.load('700 16px Silkscreen').then(() => { if (modo !== 'yo' && modo !== 'resumen') repartir(); }).catch(() => {});
+}
+</script>
+</body>
+</html>

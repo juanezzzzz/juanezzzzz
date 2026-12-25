@@ -1,0 +1,211 @@
+{
+  "usuario": "juanezzzzz",
+  "nombre_cuadros": "JUAN",
+  "nombre": "Juan Esteban Valencia",
+  "lineas": [
+    "Desarrollador full stack y cofundador de Zyvo Solutions.",
+    "Construyo software para problemas reales de mi región."
+  ],
+  "lineas_movil": [
+    "Desarrollador full stack y cofundador de Zyvo.",
+    "Software para problemas reales de mi región."
+  ],
+  "lugar": "Yopal, Casanare, Colombia",
+  "historia": [
+    {
+      "texto": "front de RunFest: inscripciones y pagos de una carrera",
+      "corto": "front de RunFest: inscripciones y pagos",
+      "fecha": "dic 2026"
+    },
+    {
+      "texto": "2.º puesto en CREATIC Casanare con Baquiano, app para tiendas sin internet",
+      "corto": "2.º puesto en CREATIC con Baquiano",
+      "fecha": "nov 2026"
+    },
+    {
+      "texto": "entro a SOFU como desarrollador junior",
+      "corto": "entro a SOFU como desarrollador junior",
+      "fecha": "sep 2026"
+    },
+    {
+      "texto": "nace Zyvo Solutions con Control Z Team",
+      "corto": "nace Zyvo Solutions con Control Z Team",
+      "fecha": "sep 2026"
+    },
+    {
+      "texto": "1.er puesto en la Hackathon Casanare, Colombia 5.0, con AgroIA",
+      "corto": "1.er puesto en Colombia 5.0 con AgroIA",
+      "fecha": "ago 2026"
+    },
+    {
+      "texto": "init: Análisis y Desarrollo de Software, SENA",
+      "corto": "init: Análisis y Desarrollo de Software",
+      "fecha": "SENA"
+    }
+  ],
+  "proyectos": [
+    {
+      "id": "agroia",
+      "grupo": "premiados",
+      "nombre": "AgroIA Casanare",
+      "sello": "1.er puesto, Colombia 5.0",
+      "texto": [
+        "El productor manda una nota de voz por Telegram",
+        "y la IA la convierte en una oferta publicada."
+      ],
+      "parte": "backend y frontend",
+      "con": [
+        "Python",
+        "FastAPI",
+        "Angular",
+        "Supabase"
+      ],
+      "url": "https://github.com/juanezzzzz/Control-Z-Team"
+    },
+    {
+      "id": "baquiano",
+      "grupo": "premiados",
+      "nombre": "Baquiano",
+      "sello": "2.º puesto, CREATIC",
+      "texto": [
+        "Ventas, inventario y fiados para la tienda",
+        "de barrio, por voz y sin internet."
+      ],
+      "parte": "UI/UX, landing y personaje 3D",
+      "con": [
+        "Flutter",
+        "Astro",
+        "Blender"
+      ]
+    },
+    {
+      "id": "runfest",
+      "grupo": "clientes",
+      "nombre": "RunFest",
+      "sello": "en línea",
+      "texto": [
+        "Inscripciones, pagos y entrega de kits",
+        "para una carrera de calle en Yopal."
+      ],
+      "parte": "frontend",
+      "con": [
+        "Next.js",
+        "React",
+        "Supabase"
+      ],
+      "url": "https://www.runfest.co"
+    },
+    {
+      "id": "gamerzone",
+      "grupo": "clientes",
+      "nombre": "GamerZone",
+      "sello": "caso en Zyvo",
+      "texto": [
+        "Caja por turnos, bodega, deudas y pagos",
+        "de un centro de videojuegos con varias sedes."
+      ],
+      "parte": "sistema de caja",
+      "con": [
+        "sistema a la medida"
+      ],
+      "url": "https://www.zyvolabs.website/proyectos/gamerzone/"
+    },
+    {
+      "id": "papeleria",
+      "grupo": "clientes",
+      "nombre": "Papelería",
+      "sello": "caso en Zyvo",
+      "texto": [
+        "Turnos, cuadre de caja, inventario y deudas",
+        "de una papelería, aunque se caiga el internet."
+      ],
+      "parte": "identidad visual, UX y datos",
+      "con": [
+        "React",
+        "TypeScript",
+        "Supabase"
+      ],
+      "url": "https://www.zyvolabs.website/proyectos/papeleria/"
+    },
+    {
+      "id": "jos",
+      "grupo": "propios",
+      "nombre": "JOS",
+      "sello": "en línea",
+      "texto": [
+        "Mi portafolio con forma de sistema operativo:",
+        "ventanas, terminal, widgets y temas."
+      ],
+      "parte": "diseño y código",
+      "con": [
+        "React",
+        "TypeScript",
+        "Vite"
+      ],
+      "url": "https://github.com/juanezzzzz/portafolio-personal"
+    },
+    {
+      "id": "zona-segura",
+      "grupo": "propios",
+      "nombre": "Zona Segura",
+      "sello": "caso en Zyvo",
+      "texto": [
+        "Capacitación en seguridad laboral hecha juego,",
+        "con retos de voz y certificado final."
+      ],
+      "parte": "diseño y código",
+      "con": [
+        "JavaScript",
+        "Web Audio API",
+        "GSAP"
+      ],
+      "url": "https://www.zyvolabs.website/proyectos/zona-segura/"
+    }
+  ],
+  "contacto": [
+    {
+      "id": "portafolio",
+      "nombre": "Portafolio",
+      "url": "https://portafolio-personal-three-silk.vercel.app/"
+    },
+    {
+      "id": "linkedin",
+      "nombre": "LinkedIn",
+      "url": "https://www.linkedin.com/in/juanestebanvalenciadev"
+    },
+    {
+      "id": "zyvo",
+      "nombre": "Zyvo",
+      "url": "https://www.zyvolabs.website"
+    },
+    {
+      "id": "instagram",
+      "nombre": "Instagram",
+      "url": "https://www.instagram.com/_juanezzzz/"
+    }
+  ],
+  "cierre": "Desde Casanare también se hace tecnología.",
+  "interactivo": {
+    "id": "interactivo",
+    "nombre": "Mueve tú los cuadritos",
+    "ancho": 332,
+    "url": "https://juanezzzzz.github.io/juanezzzzz/"
+  },
+  "grupos": [
+    {
+      "id": "premiados",
+      "nombre": "premiados",
+      "orden": "ls ~/proyectos/premiados"
+    },
+    {
+      "id": "clientes",
+      "nombre": "en uso",
+      "orden": "ls ~/proyectos/clientes"
+    },
+    {
+      "id": "propios",
+      "nombre": "propios",
+      "orden": "ls ~/proyectos/propios"
+    }
+  ]
+}
